@@ -135,10 +135,12 @@ function CreateEscrowContent() {
   const [isPollingBudget, setIsPollingBudget] = useState(false);
   const [budgetFound, setBudgetFound] = useState(false);
 
-  // Self-healing timeout for stuck transaction pending states (resets stuck buttons after unhandled wallet errors)
+  // Safety net: reset isTxPending if it stays stuck unreasonably long.
+  // The timeout is generous (120s) — the wallet interaction itself (PIN challenge + on-chain)
+  // can take 10-30s normally, and we don't want to prematurely re-enable the button.
   useEffect(() => {
     if (isTxPending) {
-      const t = setTimeout(() => setIsTxPending(false), 45000);
+      const t = setTimeout(() => setIsTxPending(false), 120000);
       return () => clearTimeout(t);
     }
   }, [isTxPending]);
